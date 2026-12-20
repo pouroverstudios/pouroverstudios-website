@@ -1,0 +1,77 @@
+/* Pour Over Studios — shared styles for every page */
+:root{
+  color-scheme:light;
+  --milk:#F0EBDA;      /* matches the logo animation background */
+  --paper:#FAF7EF;
+  --espresso:#3B2A20;
+  --roast:#6D4E37;
+  --crema:#C79C6E;
+  --black:#000;
+  --ink:var(--espresso);
+  --wrap:1240px;
+  --gut:clamp(16px,4vw,48px);
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--milk);color:var(--ink);font:400 17px/1.6 "Inter",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+img,video{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--crema);outline-offset:3px;border-radius:4px}
+.wrap{max-width:var(--wrap);margin:0 auto;padding-inline:var(--gut)}
+h1,h2,h3{font-family:"Inter Tight","Inter",sans-serif;margin:0;line-height:1.02;letter-spacing:-.025em}
+/* The brand pairing from the wordmark: heavy roman line + light italic line */
+.heavy{font-weight:800;display:block}
+.light{font-weight:300;font-style:italic;color:var(--roast);display:block;letter-spacing:-.02em}
+.btn{display:inline-flex;align-items:center;gap:.6em;min-height:48px;padding:0 1.4em;border-radius:999px;font-weight:600;font-size:16px;text-decoration:none;border:1.5px solid var(--espresso);transition:background .2s,color .2s}
+.btn.solid{background:var(--espresso);color:var(--milk)}
+.btn.solid:hover{background:var(--roast);border-color:var(--roast)}
+.btn.ghost:hover{background:var(--espresso);color:var(--milk)}
+
+/* Header — shared across pages */
+.site-head{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--milk) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid color-mix(in srgb,var(--espresso) 10%,transparent)}
+.site-head .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:68px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:"Inter",sans-serif;font-size:17px;letter-spacing:-.01em;white-space:nowrap}
+.brand svg{width:30px;height:30px;flex:none}
+.brand b{font-weight:800}.brand i{font-weight:400;color:var(--roast)}
+.nav{display:flex;gap:4px;align-items:center}
+.nav a{text-decoration:none;font-size:15px;font-weight:500;padding:10px 12px;border-radius:999px}
+.nav a:hover,.nav a[aria-current=page]{background:color-mix(in srgb,var(--espresso) 8%,transparent)}
+.nav a.cta{background:var(--espresso);color:var(--milk);padding-inline:18px;margin-left:6px}
+.nav a.cta:hover{background:var(--roast)}
+.menu-btn{display:none;background:none;border:0;font:inherit;font-weight:600;color:inherit;min-height:44px;padding:0 6px;cursor:pointer}
+@media (max-width:860px){
+  .menu-btn{display:block}
+  .nav{position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;padding:8px var(--gut) 20px;background:var(--milk);border-bottom:1px solid color-mix(in srgb,var(--espresso) 12%,transparent);display:none}
+  .nav.open{display:flex}
+  .nav a{padding:14px 4px;font-size:18px}
+  .nav a.cta{margin:8px 0 0;text-align:center}
+}
+
+/* Footer — shared across pages */
+.site-foot{background:var(--black);color:var(--milk);padding:64px 0 32px}
+.site-foot .cols{display:grid;grid-template-columns:2fr 1fr 1fr;gap:40px}
+.site-foot h3{font-size:15px;font-weight:600;letter-spacing:0;color:var(--crema);margin-bottom:12px}
+.site-foot ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.site-foot a{text-decoration:none;opacity:.85}.site-foot a:hover{opacity:1;text-decoration:underline}
+.site-foot .brand{font-size:22px;color:var(--milk)}.site-foot .brand i{color:var(--crema)}
+.site-foot .tag{margin:10px 0 0;opacity:.7;font-size:15px}
+.site-foot .base{margin-top:56px;padding-top:20px;border-top:1px solid #ffffff22;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:14px;opacity:.6}
+.soon{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:#ffffff1a;margin-left:6px;opacity:1}
+@media (max-width:700px){.site-foot .cols{grid-template-columns:1fr 1fr}.site-foot .cols>:first-child{grid-column:1/-1}}
+
+/* Animated header logo — mirrors the logo animation: camera pops in, dripper drops, rim lands, lens lights, wordmark rises */
+.brand .anim-mark{width:30px;height:36px;flex:none;overflow:visible}
+.anim-mark *{transform-box:fill-box}
+.am-word{display:inline-block;overflow:hidden;padding-block:2px}
+.am-word b,.am-word i{display:inline-block}
+.brand.play .am-body{transform-origin:center;animation:am-pop .45s cubic-bezier(.3,1.6,.5,1) both}
+.brand.play .am-drip{animation:am-drop .5s cubic-bezier(.5,0,.3,1.3) .3s both}
+.brand.play .am-rim{animation:am-drop .4s cubic-bezier(.5,0,.3,1.3) .65s both}
+.brand.play .am-lens{transform-origin:center;animation:am-pop .3s cubic-bezier(.3,1.8,.5,1) .95s both}
+.brand.play .am-word b{animation:am-rise .45s cubic-bezier(.2,.8,.2,1) 1.1s both}
+.brand.play .am-word i{animation:am-rise .45s cubic-bezier(.2,.8,.2,1) 1.25s both}
+@keyframes am-pop{from{transform:scale(0)}}
+@keyframes am-drop{from{transform:translateY(-140%);opacity:0}}
+@keyframes am-rise{from{transform:translateY(110%);opacity:0}}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

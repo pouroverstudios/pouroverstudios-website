@@ -1,0 +1,16 @@
+# Netlify settings for pouroverstudios.com (no build step: the folder is the website)
+[build]
+  publish = "."
+
+# send visitors from the www and netlify addresses to the main domain is handled in Netlify's domain settings
+
+[[headers]]
+  for = "/media/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

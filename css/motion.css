@@ -1,0 +1,57 @@
+/* Pour Over Studios — scroll motion and interaction layer. Everything here is off under reduced motion. */
+
+/* Pour progress: a crema line under the header fills as you read */
+.pour-progress{position:absolute;left:0;right:0;bottom:-1px;height:3px;pointer-events:none}
+.pour-progress span{display:block;height:100%;background:var(--crema);transform-origin:left;transform:scaleX(0)}
+
+/* Hero parallax hooks */
+.hero .reel,.hero h1 .heavy,.hero h1 .light,.hero .copy>div{will-change:transform}
+
+/* Headings rise in, line by line, like the wordmark */
+.js-motion .rv>span{overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+.js-motion .rv>span>span{display:block;transform:translateY(105%);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.js-motion .rv>span:nth-child(2)>span{transition-delay:.12s}
+.js-motion .rv.in>span>span{transform:none}
+
+/* Fade-rise for blocks that arrive with a heading */
+.js-motion .up{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+.js-motion .up.in{opacity:1;transform:none}
+
+/* Reels: pinned, sideways on vertical scroll (desktop) */
+.work{overflow-x:clip}
+.pin.on{position:relative}
+.pin.on .pin-inner{position:sticky;top:68px;height:calc(100vh - 68px);display:flex;flex-direction:column;justify-content:center}
+.pin.on .pin-inner h3{margin-top:0}
+.pin.on .reels{overflow:visible;scroll-snap-type:none;will-change:transform;padding-bottom:0}
+.pin.on .reels .tile{flex-basis:min(270px,calc((100vh - 280px) * 9 / 16))}
+.reels .tile{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+
+/* Services: the row in the middle of the screen gets the spotlight */
+.js-motion .services li{transition:opacity .4s ease}
+.js-motion .services ul.lit li{opacity:.32}
+.js-motion .services ul.lit li.on,.js-motion .services ul li:hover{opacity:1}
+.services li h3{transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.services li.on h3,.services li:hover h3{transform:translateX(10px)}
+
+/* About: the mark is built by your scroll */
+#buildMark{width:46%;height:auto}
+#buildMark g,#buildMark rect,#buildMark circle{transform-box:fill-box;transform-origin:center}
+@media (max-width:760px){#buildMark{width:30%}}
+
+/* Contact headline grows in */
+.contact h2{transform-origin:left bottom;will-change:transform}
+
+/* Play cursor over work (mouse only) */
+.cursor{position:fixed;left:0;top:0;z-index:50;pointer-events:none;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:var(--crema);color:var(--espresso);display:grid;place-items:center;font-weight:700;font-size:15px;transform:scale(0);transition:transform .25s cubic-bezier(.2,.8,.2,1);opacity:.95}
+.cursor.show{transform:scale(1)}
+@media (hover:none){.cursor{display:none}}
+.has-cursor .frame,.has-cursor .shot,.has-cursor .shot button{cursor:none}
+.has-cursor .frame .fs{cursor:pointer}
+
+/* Magnetic buttons */
+.btn,.nav a.cta{will-change:transform}
+
+@media (prefers-reduced-motion:reduce){
+  .js-motion .rv>span>span,.js-motion .up{transform:none!important;opacity:1!important}
+  .cursor{display:none}
+}
