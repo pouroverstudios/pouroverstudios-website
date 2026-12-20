@@ -29,9 +29,11 @@
 /* Services: the row in the middle of the screen gets the spotlight */
 .js-motion .services li{transition:opacity .4s ease}
 .js-motion .services ul.lit li{opacity:.32}
-.js-motion .services ul.lit li.on,.js-motion .services ul li:hover{opacity:1}
+.js-motion .services ul.lit li.on{opacity:1}
+@media (max-width:600px){.js-motion .services ul.lit li{opacity:.55}.js-motion .services ul.lit li.on{opacity:1}}
+@media (hover:hover){.js-motion .services ul li:hover{opacity:1}.services li:hover h3{transform:translateX(10px)}}
 .services li h3{transition:transform .4s cubic-bezier(.2,.8,.2,1)}
-.services li.on h3,.services li:hover h3{transform:translateX(10px)}
+.services li.on h3{transform:translateX(10px)}
 
 /* About: the mark is built by your scroll */
 #buildMark{width:46%;height:auto}

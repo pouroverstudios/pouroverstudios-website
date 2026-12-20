@@ -28,20 +28,20 @@ h1,h2,h3{font-family:"Inter Tight","Inter",sans-serif;margin:0;line-height:1.02;
 .btn.ghost:hover{background:var(--espresso);color:var(--milk)}
 
 /* Header — shared across pages */
-.site-head{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--milk) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid color-mix(in srgb,var(--espresso) 10%,transparent)}
+.site-head{position:sticky;top:0;z-index:20;background:rgba(240,235,218,.95);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(59,42,32,.1);background:color-mix(in srgb,var(--milk) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid color-mix(in srgb,var(--espresso) 10%,transparent)}
 .site-head .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:68px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:"Inter",sans-serif;font-size:17px;letter-spacing:-.01em;white-space:nowrap}
+.brand{display:flex;align-items:center;gap:10px;min-height:44px;text-decoration:none;font-family:"Inter",sans-serif;font-size:17px;letter-spacing:-.01em;white-space:nowrap}
 .brand svg{width:30px;height:30px;flex:none}
 .brand b{font-weight:800}.brand i{font-weight:400;color:var(--roast)}
 .nav{display:flex;gap:4px;align-items:center}
 .nav a{text-decoration:none;font-size:15px;font-weight:500;padding:10px 12px;border-radius:999px}
-.nav a:hover,.nav a[aria-current=page]{background:color-mix(in srgb,var(--espresso) 8%,transparent)}
+.nav a:hover,.nav a[aria-current=page]{background:rgba(59,42,32,.08);background:color-mix(in srgb,var(--espresso) 8%,transparent)}
 .nav a.cta{background:var(--espresso);color:var(--milk);padding-inline:18px;margin-left:6px}
 .nav a.cta:hover{background:var(--roast)}
 .menu-btn{display:none;background:none;border:0;font:inherit;font-weight:600;color:inherit;min-height:44px;padding:0 6px;cursor:pointer}
 @media (max-width:860px){
   .menu-btn{display:block}
-  .nav{position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;padding:8px var(--gut) 20px;background:var(--milk);border-bottom:1px solid color-mix(in srgb,var(--espresso) 12%,transparent);display:none}
+  .nav{position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;padding:8px var(--gut) 20px;background:var(--milk);border-bottom:1px solid rgba(59,42,32,.12);border-bottom:1px solid color-mix(in srgb,var(--espresso) 12%,transparent);display:none}
   .nav.open{display:flex}
   .nav a{padding:14px 4px;font-size:18px}
   .nav a.cta{margin:8px 0 0;text-align:center}
@@ -51,10 +51,12 @@ h1,h2,h3{font-family:"Inter Tight","Inter",sans-serif;margin:0;line-height:1.02;
 .site-foot{background:var(--black);color:var(--milk);padding:64px 0 32px}
 .site-foot .cols{display:grid;grid-template-columns:2fr 1fr 1fr;gap:40px}
 .site-foot h3{font-size:15px;font-weight:600;letter-spacing:0;color:var(--crema);margin-bottom:12px}
-.site-foot ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.site-foot ul{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.site-foot li a{display:inline-flex;align-items:center;min-height:44px}
 .site-foot a{text-decoration:none;opacity:.85}.site-foot a:hover{opacity:1;text-decoration:underline}
 .site-foot .brand{font-size:22px;color:var(--milk)}.site-foot .brand i{color:var(--crema)}
 .site-foot .tag{margin:10px 0 0;opacity:.7;font-size:15px}
+.site-foot .base a{display:inline-flex;align-items:center;min-height:44px}
 .site-foot .base{margin-top:56px;padding-top:20px;border-top:1px solid #ffffff22;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:14px;opacity:.6}
 .soon{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:#ffffff1a;margin-left:6px;opacity:1}
 @media (max-width:700px){.site-foot .cols{grid-template-columns:1fr 1fr}.site-foot .cols>:first-child{grid-column:1/-1}}

@@ -100,8 +100,9 @@
     if (hp < 1) {
       reel.style.transform = `translateY(${hp * 35}%)`;
       reel.style.opacity = 1 - hp * .6;
-      hv.style.transform = `translateX(${-hp * 60}px)`;
-      hl.style.transform = `translateX(${hp * 60}px)`;
+      const drift = Math.min(60, innerWidth * .05);
+      hv.style.transform = `translateX(${-hp * drift}px)`;
+      hl.style.transform = `translateX(${hp * drift}px)`;
     }
 
     // reels slide sideways while pinned

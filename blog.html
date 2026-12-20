@@ -89,7 +89,7 @@
   </div>
 </footer>
 
-<script>{const b=document.getElementById('menuBtn'),n=document.getElementById('nav');b.addEventListener('click',()=>{const o=n.classList.toggle('open');b.setAttribute('aria-expanded',o);b.textContent=o?'Close':'Menu'});document.getElementById('yr').textContent=new Date().getFullYear()}</script>
+<script>{const b=document.getElementById('menuBtn'),n=document.getElementById('nav');b.addEventListener('click',()=>{const o=n.classList.toggle('open');b.setAttribute('aria-expanded',o);b.textContent=o?'Close':'Menu'});const c=()=>{n.classList.remove('open');b.setAttribute('aria-expanded',false);b.textContent='Menu'};document.addEventListener('keydown',e=>{if(e.key==='Escape')c()});document.addEventListener('click',e=>{if(n.classList.contains('open')&&!e.target.closest('.site-head'))c()});document.getElementById('yr').textContent=new Date().getFullYear()}</script>
 <script>{const l=document.getElementById('brandLogo');const r=()=>{l.classList.remove('play');void l.offsetWidth;l.classList.add('play')};l.addEventListener('mouseenter',r);l.addEventListener('focus',r)}</script>
 </body>
 </html>
