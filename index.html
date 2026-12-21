@@ -447,14 +447,10 @@
 .call .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(32px,6vw,88px);align-items:start}
 .call h2{font-size:clamp(38px,5.4vw,72px);margin-bottom:22px}
 .call .intro-t{max-width:42ch;margin:0 0 28px}
-.call .direct{display:grid;gap:12px;max-width:380px}
-.call .direct a,.call .direct div{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:16px;background:var(--paper);text-decoration:none;box-shadow:inset 0 0 0 1.5px rgba(59,42,32,.1)}
-.call .direct a:hover{box-shadow:inset 0 0 0 1.5px var(--roast)}
-.call .direct svg{width:22px;height:22px;flex:none;color:var(--roast)}
-.call .direct small{display:block;font-size:13px;color:var(--roast)}
-.call .direct b{font-weight:600}
-.call .direct b a{display:inline-block;padding:10px 0;margin:-10px 0}
-.call .direct button{margin-left:auto;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid rgba(59,42,32,.3);background:none;color:inherit;font:600 13px/1 "Inter",sans-serif;cursor:pointer}
+.call .direct{display:grid;gap:22px}
+.call .direct small{display:block;font-size:14px;color:var(--roast);margin-bottom:2px}
+.call .direct a{font-weight:600;font-size:18px;text-decoration:none;overflow-wrap:anywhere;display:inline-block;padding:8px 0;margin:-8px 0}
+.call .direct a:hover{text-decoration:underline;text-decoration-color:var(--crema);text-underline-offset:4px}
 .booker{background:var(--espresso);color:var(--milk);border-radius:24px;padding:clamp(22px,3vw,36px)}
 .booker h3{font-size:24px;font-weight:800;margin-bottom:6px}
 .booker .sub{margin:0 0 22px;opacity:.75;font-size:15px}
@@ -472,10 +468,6 @@
 .booker .fine{margin:12px 0 0;font-size:13px;opacity:.6;text-align:center}
 @media (max-width:860px){.call .grid{grid-template-columns:1fr}.booker .two{grid-template-columns:1fr}}
 @media (max-width:600px){
-  .call .direct div{flex-wrap:wrap}
-  .call .direct div span{flex:1 1 180px;min-width:0}
-  .call .direct b{overflow-wrap:anywhere;font-size:15px}
-  .call .direct button{margin-left:36px}
 }
 </style>
 <section class="call" id="call">
@@ -484,8 +476,8 @@
       <h2><span class="heavy">Let's talk it through.</span><span class="light">Over a call, over coffee.</span></h2>
       <p class="intro-t">Not sure what you need yet? Book a quick call. We'll hear about your business, share a few ideas, and tell you how we'd approach it, with no obligation.</p>
       <div class="direct">
-        <a href="tel:+919958627712"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span><small>Call us directly</small><b>+91 99586 27712</b></span></a>
-        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg><span><small>Or email</small><b><a href="mailto:hello@pouroverstudios.com" style="text-decoration:none">hello@pouroverstudios.com</a></b></span><button type="button" data-copy="hello@pouroverstudios.com">Copy</button></div>
+        <div><small>Call us directly</small><a href="tel:+919958627712">+91 99586 27712</a></div>
+        <div><small>Or email</small><a href="mailto:hello@pouroverstudios.com">hello@pouroverstudios.com</a></div>
       </div>
     </div>
     <form class="booker" id="booker" novalidate>
