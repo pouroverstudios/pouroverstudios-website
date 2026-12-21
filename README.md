@@ -20,13 +20,17 @@ Any file you change here goes live as soon as the folder is uploaded again (or p
 ## Common edits
 
 **Add or swap a reel or brand film**
-1. Put the video in `media/work/` (720p MP4, under about 30 MB) and a cover image (JPG) next to it.
+1. Put the full video in `media/work/` (720p MP4, under about 30 MB) and a cover image (JPG) next to it.
+   Also make a light preview with the same file name in `media/work/preview/`: reels at 540px wide (up to 60 s),
+   films at 540px tall (first 30 s), about 1.3 Mbps. The tiles play the preview so they start instantly;
+   the full-screen player uses the full video.
 2. In `index.html`, find `const reels = [` or `const films = [` and add or edit a line:
    `{title:'Client name', kind:'What it is', src:'media/work/file.mp4', poster:'media/work/file.jpg'},`
    Reels are vertical (9:16), films are wide (16:9). An empty slot is `src:''`.
 
 **Add or swap a behind-the-scenes photo**
-1. Put the photo in `media/bts/` (about 1800 px on the long side, JPG).
+1. Put the photo in `media/bts/` (about 1800 px on the long side, JPG, used full screen) plus a small copy
+   named `…-s.jpg` (1000 px, used in the slider).
 2. In `index.html`, find `const shots = [` and add:
    `{img:'media/bts/file.jpg', shape:'l', caption:'Your caption'},`
    Photos should be landscape; they're shown at 3:2.

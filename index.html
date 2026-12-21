@@ -216,7 +216,8 @@
 @media (hover:hover){.shot:not(.empty):hover .ph{transform:translateY(-14px);box-shadow:0 26px 40px -18px rgba(59,42,32,.6)}.shot:hover img{transform:scale(1.04)}}
 .shot button:focus-visible .ph{transform:translateY(-14px);box-shadow:0 26px 40px -18px rgba(59,42,32,.6)}
 
-.shot img{width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.shot img{width:100%;height:100%;object-fit:cover;opacity:0;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .4s ease}
+.shot img.ok{opacity:1}
 .shot button{all:unset;display:block;width:100%;cursor:zoom-in;border-radius:16px}
 .shot button:focus-visible{outline:2px solid var(--crema);outline-offset:3px}
 .shot.empty .ph{display:grid;place-items:center;border:1.5px dashed rgba(109,78,55,.35);background:repeating-linear-gradient(135deg,#EAE2CF 0 14px,#E4DBC6 14px 28px);color:var(--roast);text-align:center;font-size:14px}
@@ -546,7 +547,7 @@
   const ICON_FS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
   const tile = (w, film) => {
     const media = w.src
-      ? `<video src="${esc(w.src)}" ${w.poster?`poster="${esc(w.poster)}"`:''} muted loop playsinline preload="none"></video><span class="badge" aria-hidden="true">${ICON_SPK}<span class="t">Tap for sound</span></span>${film ? `<button type="button" class="fs" aria-label="Watch ${esc(w.title)}: ${esc(w.kind)} full screen">${ICON_FS}</button>` : ''}`
+      ? `<video src="${esc(w.src.replace('media/work/', 'media/work/preview/'))}" ${w.poster?`poster="${esc(w.poster)}"`:''} muted loop playsinline preload="none"></video><span class="badge" aria-hidden="true">${ICON_SPK}<span class="t">Tap for sound</span></span>${film ? `<button type="button" class="fs" aria-label="Watch ${esc(w.title)}: ${esc(w.kind)} full screen">${ICON_FS}</button>` : ''}`
       : w.img ? `<img src="${esc(w.img)}" alt="${esc(w.kind)} for ${esc(w.title)}" loading="lazy">`
       : `<svg viewBox="0 0 100 120" aria-hidden="true"><use href="#mark-inv"/></svg>`;
     return `<figure class="tile"><div class="frame${w.src||w.img?'':' empty'}">${media}</div><figcaption><b>${esc(w.title)}</b><span>${esc(w.kind)}</span></figcaption></figure>`;
@@ -591,6 +592,18 @@
     if (v && !v.paused && e.intersectionRatio < .4) stop(v);
   }), { threshold: [0, .4] });
   document.querySelectorAll('.frame video').forEach(v => outOfView.observe(v.parentElement));
+
+  // buffer each preview shortly before it scrolls into view (skipped when the visitor has data saver on)
+  const saveData = navigator.connection && navigator.connection.saveData;
+  if (!saveData) {
+    const warm = new IntersectionObserver(entries => entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const v = e.target.querySelector('video');
+      if (v && v.preload !== 'auto') { v.preload = 'auto'; v.load(); }
+      warm.unobserve(e.target);
+    }), { rootMargin: '600px 600px' });
+    document.querySelectorAll('.frame video').forEach(v => warm.observe(v.parentElement));
+  }
 
   // brand films: full-screen player
   const vlb = document.getElementById('vlb'), vlbVid = document.getElementById('vlbVid');
@@ -721,10 +734,21 @@
   const cam = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>';
   const strip = document.getElementById('btsStrip');
   strip.innerHTML = shots.map((s, i) => s.img
-    ? `<figure class="shot ${s.shape}"><button type="button" data-i="${i}" aria-label="Open photo: ${esc(s.caption)}"><div class="ph"><img src="${esc(s.img)}" alt="${esc(s.caption)}" loading="lazy" draggable="false"></div></button></figure>`
+    ? `<figure class="shot ${s.shape}"><button type="button" data-i="${i}" aria-label="Open photo: ${esc(s.caption)}"><div class="ph"><img data-src="${esc(s.img.replace(/\.jpg$/, "-s.jpg"))}" alt="${esc(s.caption)}" decoding="async" draggable="false"></div></button></figure>`
     : `<figure class="shot ${s.shape} empty"><div class="ph"><div>${cam}Photo coming soon</div></div></figure>`
   ).join('');
   if (shots.every(s => s.img)) document.getElementById('btsNote').remove();
+
+  // load the slider photos as the section approaches (one go, about 1 MB in all)
+  const loadShots = () => strip.querySelectorAll('img[data-src]').forEach((img, i) => {
+    img.addEventListener('load', () => img.classList.add('ok'), { once: true });
+    if (i < 2) img.fetchPriority = 'high';
+    img.src = img.dataset.src; img.removeAttribute('data-src');
+  });
+  // start as soon as the visitor reaches the work section (well before the slider), or after the page settles
+  const shotsIO = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { loadShots(); shotsIO.disconnect(); } }, { rootMargin: '2500px 0px' });
+  shotsIO.observe(strip);
+  addEventListener('load', () => setTimeout(loadShots, 2500));
 
   const items = [...strip.children];
   const count = document.getElementById('btsCount'), bar = document.getElementById('btsBar');
@@ -761,7 +785,8 @@
   const lb = document.getElementById('lb'), lbImg = document.getElementById('lbImg');
   const real = shots.map((s, i) => s.img ? i : -1).filter(i => i >= 0);
   let at = 0;
-  const show = k => { at = (k + real.length) % real.length; const s = shots[real[at]]; lbImg.src = s.img; lbImg.alt = s.caption; document.getElementById('lbCount').textContent = `${at + 1} / ${real.length}`; };
+  const warmImg = k => { const s = shots[real[(k + real.length) % real.length]]; if (s) { const i = new Image(); i.src = s.img; } };
+  const show = k => { at = (k + real.length) % real.length; const s = shots[real[at]]; lbImg.src = s.img; lbImg.alt = s.caption; warmImg(at + 1); warmImg(at - 1); document.getElementById('lbCount').textContent = `${at + 1} / ${real.length}`; };
   strip.addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (!b || moved) return; show(real.indexOf(+b.dataset.i)); try { lb.showModal(); } catch { lb.setAttribute('open', ''); } });
   document.getElementById('lbClose').addEventListener('click', () => lb.close());
   document.getElementById('lbPrev').addEventListener('click', () => show(at - 1));
