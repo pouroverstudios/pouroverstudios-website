@@ -29,7 +29,7 @@ Any file you change here goes live as soon as the folder is uploaded again (or p
 1. Put the photo in `media/bts/` (about 1800 px on the long side, JPG).
 2. In `index.html`, find `const shots = [` and add:
    `{img:'media/bts/file.jpg', shape:'l', caption:'Your caption'},`
-   Shape: `l` landscape 3:2, `p` portrait 4:5, `w` wide 16:9.
+   Photos should be landscape; they're shown at 3:2.
 
 **Change the banner video:** replace `media/banner.mp4` (full size) and `media/banner-720.mp4` (phones), keeping the same names.
 

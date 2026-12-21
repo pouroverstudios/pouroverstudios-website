@@ -211,38 +211,35 @@
 .strip::-webkit-scrollbar{display:none}
 .strip.drag{cursor:grabbing;scroll-snap-type:none}
 .strip.drag .shot{pointer-events:none}
-.shot{flex:none;margin:0;scroll-snap-align:start;height:clamp(300px,52vh,520px)}
-.shot .ph{position:relative;height:100%;border-radius:16px;overflow:hidden;background:#E4DBC6;transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s ease}
+.shot{flex:none;margin:0;scroll-snap-align:start;width:calc((min(100vw, var(--wrap)) - var(--gut) * 2 - 16px) / 2)}
+.shot .ph{position:relative;aspect-ratio:3/2;border-radius:16px;overflow:hidden;background:#E4DBC6;transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s ease}
 @media (hover:hover){.shot:not(.empty):hover .ph{transform:translateY(-14px);box-shadow:0 26px 40px -18px rgba(59,42,32,.6)}.shot:hover img{transform:scale(1.04)}}
 .shot button:focus-visible .ph{transform:translateY(-14px);box-shadow:0 26px 40px -18px rgba(59,42,32,.6)}
-.shot.p .ph{aspect-ratio:4/5}.shot.l .ph{aspect-ratio:3/2}.shot.w .ph{aspect-ratio:16/9}
+
 .shot img{width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
-.shot button{all:unset;display:block;height:100%;cursor:zoom-in;border-radius:16px}
+.shot button{all:unset;display:block;width:100%;cursor:zoom-in;border-radius:16px}
 .shot button:focus-visible{outline:2px solid var(--crema);outline-offset:3px}
 .shot.empty .ph{display:grid;place-items:center;border:1.5px dashed rgba(109,78,55,.35);background:repeating-linear-gradient(135deg,#EAE2CF 0 14px,#E4DBC6 14px 28px);color:var(--roast);text-align:center;font-size:14px}
 .shot.empty svg{width:40px;height:40px;display:block;margin:0 auto 8px;opacity:.7}
-.shot figcaption{margin-top:10px;font-size:15px;color:var(--roast)}
 .bts .bar{max-width:var(--wrap);margin:6px auto 0;padding-inline:var(--gut)}
 .bts .bar span{display:block;height:3px;border-radius:2px;background:rgba(59,42,32,.12);overflow:hidden}
 .bts .bar i{display:block;height:100%;width:100%;background:var(--crema);transform-origin:left;transform:scaleX(0)}
 .bts .note{font-size:14px;color:var(--roast);margin:8px 0 0}
+@media (min-width:601px) and (max-width:900px){.shot{width:72vw}}
 @media (max-width:600px){
   .strip{gap:12px}
-  .shot{height:auto}
-  .shot .ph{height:auto}
-  .shot.l .ph,.shot.w .ph{width:calc(100vw - var(--gut) * 2 - 36px)}
-  .shot.p .ph{width:min(72vw,300px)}
+  .shot{width:calc(100vw - var(--gut) * 2 - 36px)}
   .bts .ctl button{width:44px;height:44px}
 }
 /* full-screen view */
 .lb{border:0;padding:0;margin:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;background:rgba(20,14,10,.97);color:var(--milk)}
 .lb::backdrop{background:rgba(20,14,10,.6)}
-.lb[open]{display:grid;grid-template-rows:auto 1fr auto;animation:lbIn .25s ease}
+.lb[open]{display:grid;grid-template-rows:auto 1fr;animation:lbIn .25s ease}
 @keyframes lbIn{from{opacity:0}}
 .lb .top{display:flex;justify-content:space-between;align-items:center;padding:14px var(--gut)}
 .lb .stage{display:grid;place-items:center;min-height:0;overflow:hidden;padding:0 var(--gut)}
-.lb img{display:block;max-width:min(100%,calc(100vw - 140px));max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px);width:auto;height:auto;border-radius:10px;object-fit:contain}
-@media (max-width:600px){.lb img{max-width:100%}.lb .cap{padding-bottom:80px}}
+.lb img{display:block;max-width:min(100%,calc(100vw - 140px));max-height:calc(100vh - 110px);max-height:calc(100dvh - 110px);width:auto;height:auto;border-radius:10px;object-fit:contain}
+@media (max-width:600px){.lb img{max-width:100%}.lb .stage{padding-bottom:80px}}
 .lb .cap{padding:14px var(--gut) 22px;text-align:center;font-size:15px;opacity:.85}
 .lb button{min-width:44px;height:44px;border-radius:999px;border:1px solid #F0EBDA55;background:none;color:var(--milk);font:600 15px/1 "Inter",sans-serif;padding:0 14px;cursor:pointer}
 .lb .nav-b{position:fixed;top:50%;transform:translateY(-50%);width:52px;height:52px;font-size:22px;background:rgba(59,42,32,.5)}
@@ -256,7 +253,7 @@
       <p class="note" id="btsNote">Photo slots: your behind-the-scenes shots go here.</p>
     </div>
     <div class="ctl">
-      <span class="count" id="btsCount" aria-live="polite">1 / 13</span>
+      <span class="count" id="btsCount" aria-live="polite">1 / 12</span>
       <button type="button" id="btsPrev" aria-label="Previous photo">‹</button>
       <button type="button" id="btsNext" aria-label="Next photo">›</button>
     </div>
@@ -266,7 +263,6 @@
   <dialog class="lb" id="lb" aria-label="Photo viewer">
     <div class="top"><span id="lbCount"></span><button type="button" id="lbClose">Close</button></div>
     <div class="stage"><img id="lbImg" alt=""></div>
-    <div class="cap" id="lbCap"></div>
     <button type="button" class="nav-b prev" id="lbPrev" aria-label="Previous photo">‹</button>
     <button type="button" class="nav-b next" id="lbNext" aria-label="Next photo">›</button>
   </dialog>
@@ -464,12 +460,6 @@
 .booker .sub{margin:0 0 22px;opacity:.75;font-size:15px}
 .booker fieldset{border:0;margin:0 0 20px;padding:0}
 .booker legend,.booker label.l{display:block;font-size:14px;font-weight:600;color:var(--crema);margin-bottom:10px;padding:0}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips button{min-height:42px;padding:0 15px;border-radius:999px;border:1.5px solid #F0EBDA40;background:none;color:var(--milk);font:500 15px/1 "Inter",sans-serif;cursor:pointer;transition:background .2s,border-color .2s,color .2s,transform .2s}
-.chips button:hover{border-color:var(--crema)}
-.chips button[aria-pressed=true]{background:var(--crema);border-color:var(--crema);color:var(--espresso);font-weight:600}
-.chips.days button{display:grid;gap:3px;min-height:58px;min-width:64px;padding:8px 12px;text-align:center}
-.chips.days small{font-size:12px;opacity:.75}
 .booker input{width:100%;min-height:48px;padding:0 14px;border-radius:12px;border:1.5px solid #F0EBDA40;background:#F0EBDA10;color:var(--milk);font:16px "Inter",sans-serif}
 .booker input::placeholder{color:#F0EBDA80}
 .booker input:focus{outline:none;border-color:var(--crema)}
@@ -500,8 +490,7 @@
     </div>
     <form class="booker" id="booker" novalidate>
       <h3>Book a call</h3>
-      <p class="sub">Pick a day that suits you. We'll confirm a time on WhatsApp.</p>
-      <fieldset><legend>Pick a day</legend><div class="chips days" id="days"></div></fieldset>
+      <p class="sub">Leave your name and we'll set up a time that suits you on WhatsApp.</p>
       <div class="two">
         <div><label class="l" for="bkName">Your name</label><input id="bkName" autocomplete="name" placeholder="Your name"></div>
         <div><label class="l" for="bkBiz">Business (optional)</label><input id="bkBiz" autocomplete="organization" placeholder="Business name"></div>
@@ -707,7 +696,7 @@
 <script>{const l=document.getElementById('brandLogo');const r=()=>{l.classList.remove('play');void l.offsetWidth;l.classList.add('play')};l.addEventListener('mouseenter',r);l.addEventListener('focus',r)}</script>
 <script>
 {
-  // ---- Behind-the-scenes photos. Fill img (and a caption) as photos come in; shape: 'p' portrait 4:5, 'l' landscape 3:2, 'w' wide 16:9 ----
+  // ---- Behind-the-scenes photos (landscape, shown at 3:2). Add a line per photo ----
   const shots = [
     {img:'media/bts/bts-01.jpg', shape:'l', caption:'Golden-hour portrait'},
     {img:'media/bts/bts-02.jpg', shape:'l', caption:'Morning haze over the fields'},
@@ -717,18 +706,17 @@
     {img:'media/bts/bts-06.jpg', shape:'l', caption:'Waiting for the cue'},
     {img:'media/bts/bts-07.jpg', shape:'l', caption:'Window light at the table'},
     {img:'media/bts/bts-08.jpg', shape:'l', caption:'In the field'},
-    {img:'media/bts/bts-09.jpg', shape:'p', caption:'Portrait in the field'},
     {img:'media/bts/bts-10.jpg', shape:'l', caption:'Rolling on the music session'},
     {img:'media/bts/bts-11.jpg', shape:'l', caption:'Dubai streets'},
     {img:'media/bts/bts-12.jpg', shape:'l', caption:'Shooting the ballet film'},
-    {img:'media/bts/bts-13.jpg', shape:'w', caption:'Through the lens'},
+    {img:'media/bts/bts-13.jpg', shape:'l', caption:'Through the lens'},
   ];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const cam = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>';
   const strip = document.getElementById('btsStrip');
   strip.innerHTML = shots.map((s, i) => s.img
-    ? `<figure class="shot ${s.shape}"><button type="button" data-i="${i}" aria-label="Open photo: ${esc(s.caption)}"><div class="ph"><img src="${esc(s.img)}" alt="${esc(s.caption)}" loading="lazy" draggable="false"></div></button><figcaption>${esc(s.caption)}</figcaption></figure>`
-    : `<figure class="shot ${s.shape} empty"><div class="ph"><div>${cam}Photo coming soon</div></div><figcaption>${esc(s.caption)}</figcaption></figure>`
+    ? `<figure class="shot ${s.shape}"><button type="button" data-i="${i}" aria-label="Open photo: ${esc(s.caption)}"><div class="ph"><img src="${esc(s.img)}" alt="${esc(s.caption)}" loading="lazy" draggable="false"></div></button></figure>`
+    : `<figure class="shot ${s.shape} empty"><div class="ph"><div>${cam}Photo coming soon</div></div></figure>`
   ).join('');
   if (shots.every(s => s.img)) document.getElementById('btsNote').remove();
 
@@ -767,7 +755,7 @@
   const lb = document.getElementById('lb'), lbImg = document.getElementById('lbImg');
   const real = shots.map((s, i) => s.img ? i : -1).filter(i => i >= 0);
   let at = 0;
-  const show = k => { at = (k + real.length) % real.length; const s = shots[real[at]]; lbImg.src = s.img; lbImg.alt = s.caption; document.getElementById('lbCap').textContent = s.caption; document.getElementById('lbCount').textContent = `${at + 1} / ${real.length}`; };
+  const show = k => { at = (k + real.length) % real.length; const s = shots[real[at]]; lbImg.src = s.img; lbImg.alt = s.caption; document.getElementById('lbCount').textContent = `${at + 1} / ${real.length}`; };
   strip.addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (!b || moved) return; show(real.indexOf(+b.dataset.i)); try { lb.showModal(); } catch { lb.setAttribute('open', ''); } });
   document.getElementById('lbClose').addEventListener('click', () => lb.close());
   document.getElementById('lbPrev').addEventListener('click', () => show(at - 1));
@@ -786,29 +774,16 @@
 </script>
 <script>
 {
-  // ---- Book a call: builds a WhatsApp message from the visitor's choices ----
+  // ---- Book a call: builds a WhatsApp message from the visitor's details ----
   const WA = '919958627712';
-  const pick = { day: null };
-  const days = [];
-  for (let i = 1; i <= 7; i++) { const d = new Date(); d.setDate(d.getDate() + i); days.push(d); }
-  const dayLabel = d => d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
-  document.getElementById('days').innerHTML = days.map(d => `<button type="button" data-v="${dayLabel(d)}" aria-pressed="false">${d.toLocaleDateString('en-IN', { weekday: 'short' })}<small>${d.getDate()} ${d.toLocaleDateString('en-IN', { month: 'short' })}</small></button>`).join('');
-
   const form = document.getElementById('booker'), send = document.getElementById('bkSend');
   const nameIn = document.getElementById('bkName'), bizIn = document.getElementById('bkBiz');
   const update = () => {
-    form.querySelectorAll('#days button').forEach(b => b.setAttribute('aria-pressed', pick.day === b.dataset.v));
     const name = nameIn.value.trim(), biz = bizIn.value.trim();
-    const ready = pick.day && name;
-    const msg = `Hi Pour Over Studios! I'd like to book a call.\n\nName: ${name}${biz ? `\nBusiness: ${biz}` : ''}\nDay: ${pick.day}`;
+    const msg = `Hi Pour Over Studios! I'd like to book a call.\n\nName: ${name}${biz ? `\nBusiness: ${biz}` : ''}`;
     send.href = `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
-    send.setAttribute('aria-disabled', ready ? 'false' : 'true');
+    send.setAttribute('aria-disabled', name ? 'false' : 'true');
   };
-  form.addEventListener('click', e => {
-    const b = e.target.closest('#days button'); if (!b) return;
-    pick.day = pick.day === b.dataset.v ? null : b.dataset.v;
-    update();
-  });
   [nameIn, bizIn].forEach(i => i.addEventListener('input', update));
   form.addEventListener('submit', e => { e.preventDefault(); if (send.getAttribute('aria-disabled') === 'false') send.click(); });
   update();
