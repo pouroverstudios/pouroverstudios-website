@@ -186,6 +186,8 @@
       if (!running) { running = true; cx = cx || tx; cy = cy || ty; requestAnimationFrame(loop); }
     }, { passive: true });
     document.addEventListener('mouseleave', () => cur.classList.remove('show'));
+    // hide the label while the page scrolls under a still mouse; the next mouse move brings it back
+    addEventListener('scroll', () => cur.classList.remove('show'), { passive: true });
 
     // magnetic buttons
     $$('.btn, .nav a.cta').forEach(b => {

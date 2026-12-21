@@ -421,9 +421,8 @@
 .contact h2{font-size:clamp(44px,7.4vw,104px);margin-bottom:28px}
 .contact h2 .light{color:var(--crema)}
 .contact p{max-width:52ch;margin:0 0 40px;opacity:.85}
-.lines{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
-.line{display:block;padding:24px;border-radius:16px;background:#F0EBDA12;border:1px solid #F0EBDA22;text-decoration:none}
-.line:hover{background:#F0EBDA1f}
+.lines{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:28px 40px}
+.line{display:block;text-decoration:none}
 .line span{display:block;font-size:14px;color:var(--crema);margin-bottom:6px}
 .line b{font-size:clamp(17px,1.6vw,21px);font-weight:600;overflow-wrap:anywhere}
 .line b a{display:inline-block;padding:10px 0;margin:-10px 0}
@@ -436,7 +435,7 @@
     <div class="lines">
       <div class="line"><span>Email</span><b><a href="mailto:hello@pouroverstudios.com" style="text-decoration:none">hello@pouroverstudios.com</a></b><br><button class="copy-btn" data-copy="hello@pouroverstudios.com">Copy email</button></div>
       <div class="line"><span>Phone and WhatsApp</span><b>+91 99586 27712</b><br><button class="copy-btn" data-copy="+919958627712">Copy number</button></div>
-      <a class="line" href="https://wa.me/919958627712"><span>Quickest reply</span><b>Message us on WhatsApp</b></a>
+      <div class="line"><span>Quickest reply</span><b><a href="https://wa.me/919958627712" style="text-decoration:underline;text-decoration-color:var(--crema);text-underline-offset:5px">Message us on WhatsApp</a></b></div>
     </div>
   </div>
 </section>
@@ -585,6 +584,13 @@
       else stop(v);
     });
   });
+
+  // stop a playing video as soon as it's scrolled mostly out of view
+  const outOfView = new IntersectionObserver(entries => entries.forEach(e => {
+    const v = e.target.querySelector('video');
+    if (v && !v.paused && e.intersectionRatio < .4) stop(v);
+  }), { threshold: [0, .4] });
+  document.querySelectorAll('.frame video').forEach(v => outOfView.observe(v.parentElement));
 
   // brand films: full-screen player
   const vlb = document.getElementById('vlb'), vlbVid = document.getElementById('vlbVid');
