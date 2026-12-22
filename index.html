@@ -73,7 +73,9 @@
 <style>
 .hero{position:relative;background:var(--espresso);color:var(--milk);height:max(560px,calc(100svh - 68px));overflow:hidden;display:flex;align-items:flex-end}
 .hero .reel{position:absolute;inset:0;will-change:transform}
-.hero .reel video{width:100%;height:100%;object-fit:cover}
+.hero .reel{background:#3B2A20 url(media/banner-poster.jpg) center/cover no-repeat}
+.hero .reel video{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s ease}
+.hero .reel video.on{opacity:1}
 .hero .shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(59,42,32,.92) 0%,rgba(59,42,32,.55) 38%,rgba(59,42,32,0) 70%),linear-gradient(to bottom,rgba(59,42,32,.35),rgba(59,42,32,0) 22%)}
 .hero .copy{position:relative;width:100%;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:end;padding-bottom:clamp(40px,6vw,80px)}
 .hero h1{font-size:clamp(44px,7vw,96px)}
@@ -85,7 +87,7 @@
 .hero .btn.ghost{border-color:#F0EBDAaa;color:var(--milk)}
 .hero .btn.ghost:hover{background:var(--milk);color:var(--espresso)}
 .vctl{position:absolute;top:16px;right:var(--gut);display:flex;gap:8px;z-index:2}
-.vctl button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px 0 11px;border-radius:999px;border:1px solid #F0EBDA66;background:rgba(59,42,32,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:var(--milk);font:600 14px/1 "Inter",sans-serif;cursor:pointer}
+.vctl button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px 0 11px;border-radius:999px;border:1px solid #F0EBDA66;background:rgba(59,42,32,.62);color:var(--milk);font:600 14px/1 "Inter",sans-serif;cursor:pointer}
 .vctl button:hover{background:rgba(59,42,32,.75)}
 .vctl svg{width:18px;height:18px;flex:none}
 /* logo intro: the brand builds itself over the reel, then lifts away */
@@ -103,9 +105,16 @@
 </style>
 <section class="hero" id="hero" aria-label="Introduction">
   <div class="reel">
-    <video id="bannerVid" muted loop playsinline autoplay preload="auto" poster="media/banner-poster.jpg" aria-label="Pour Over Studios showreel">
-      <source src="media/banner.mp4" type="video/mp4">
-    </video>
+    <video id="bannerVid" muted loop playsinline autoplay preload="auto" poster="media/banner-poster.jpg" aria-label="Pour Over Studios showreel"></video>
+    <script>
+    // pick the right size before anything downloads: phones and slow connections get the lighter 720p file
+    {const v=document.getElementById('bannerVid'),c=navigator.connection||{};
+     const light=matchMedia('(max-width:760px)').matches||c.saveData||/(^|-)(2|3)g$/.test(c.effectiveType||'');
+     const show=()=>v.classList.add('on');
+     v.addEventListener('playing',show,{once:true});
+     v.addEventListener('loadeddata',()=>{if(!v.paused)show()},{once:true});
+     v.src=light?'media/banner-720.mp4':'media/banner.mp4';}
+    </script>
     <div class="shade"></div>
   </div>
   <div class="vctl">
@@ -587,7 +596,17 @@
 
   // buffer each preview shortly before it scrolls into view (skipped when the visitor has data saver on)
   const saveData = navigator.connection && navigator.connection.saveData;
-  if (!saveData) {
+  const bannerReady = new Promise(r => {
+    const b = document.getElementById('bannerVid');
+    if (!b) return r();
+    // wait until the whole banner clip is downloaded, so previews never steal its bandwidth
+    const full = () => { const d = b.duration, q = b.buffered; return d && q.length && q.end(q.length - 1) >= d - .3; };
+    const check = () => { if (full()) { b.removeEventListener('progress', check); r(); } };
+    b.addEventListener('progress', check); b.addEventListener('error', r, { once: true });
+    const poll = setInterval(() => { if (full()) { clearInterval(poll); r(); } }, 500);
+    setTimeout(() => { clearInterval(poll); r(); }, 8000);
+  });
+  if (!saveData) bannerReady.then(() => {
     const warm = new IntersectionObserver(entries => entries.forEach(e => {
       if (!e.isIntersecting) return;
       const v = e.target.querySelector('video');
@@ -595,7 +614,7 @@
       warm.unobserve(e.target);
     }), { rootMargin: '600px 600px' });
     document.querySelectorAll('.frame video').forEach(v => warm.observe(v.parentElement));
-  }
+  });
 
   // brand films: full-screen player
   const vlb = document.getElementById('vlb'), vlbVid = document.getElementById('vlbVid');
@@ -637,7 +656,7 @@
   const banner = document.getElementById('bannerVid');
   const narrow = matchMedia('(max-width:760px)').matches;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (narrow) { banner.querySelector('source').src = 'media/banner-720.mp4'; banner.load(); }
+  const showBanner = () => banner.classList.add('on');
   // Safari can't draw transparent WebM video, so it gets the same animation as an animated image
   const ua = navigator.userAgent;
   const webkitOnly = /iPhone|iPad|iPod/.test(ua) || (/Safari/.test(ua) && !/Chrome|Chromium|Edg|Firefox|Android/.test(ua));
@@ -652,19 +671,19 @@
   const setSound = () => { label(soundBtn, banner.muted ? 'muted' : 'sound', banner.muted ? 'Sound on' : 'Sound off'); soundBtn.setAttribute('aria-pressed', !banner.muted); };
   const setPause = p => { label(pauseBtn, p ? 'play' : 'pause', p ? 'Play' : 'Pause'); pauseBtn.setAttribute('aria-pressed', p); };
   setSound(); setPause(false);
-  const startBanner = () => { banner.play().then(() => setPause(false)).catch(() => setPause(true)); };
+  const startBanner = () => { banner.play().then(() => setPause(false)).catch(() => { setPause(true); showBanner(); }); };
   let done = false;
   const endIntro = () => {
     if (done) return; done = true;
     intro.classList.add('gone'); heroEl.classList.add('ready');
     if (vid.pause) vid.pause();
   };
-  if (still) { setPause(true); endIntro(); }
+  if (still) { setPause(true); endIntro(); banner.pause(); showBanner(); }
   else {
     startBanner();
     if (webkitOnly) {
       const img = new Image(); img.className = 'logo'; img.alt = 'Pour Over Studios logo animation';
-      img.src = 'media/logo-overlay.webp?' + Date.now();
+      img.src = 'media/logo-overlay.webp';
       vid.replaceWith(img); vid = img;
       img.onload = () => setTimeout(endIntro, 3400);
     } else {
