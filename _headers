@@ -1,0 +1,5 @@
+# Cloudflare Pages: let browsers and Cloudflare keep media for a week (rename a file to replace it instantly)
+/media/*
+  Cache-Control: public, max-age=604800
+/img/*
+  Cache-Control: public, max-age=604800
