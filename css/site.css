@@ -77,3 +77,4 @@ h1,h2,h3{font-family:"Inter Tight","Inter",sans-serif;margin:0;line-height:1.02;
 @keyframes am-rise{from{transform:translateY(110%);opacity:0}}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.site-foot .where{max-width:34ch;font-size:14px}
