@@ -73,7 +73,7 @@
 <style>
 .hero{position:relative;background:var(--espresso);color:var(--milk);height:max(560px,calc(100svh - 68px));overflow:hidden;display:flex;align-items:flex-end}
 .hero .reel{position:absolute;inset:0;will-change:transform}
-.hero .reel{background:#3B2A20 url(media/banner-poster.webp) center/cover no-repeat}
+.hero .reel{background:#3B2A20 url(media/banner-poster.jpg) center/cover no-repeat}
 .hero .reel video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s ease}
 .hero .reel.live video{transition:none}
 .hero .reel video.on{opacity:1}
@@ -106,7 +106,7 @@
 </style>
 <section class="hero" id="hero" aria-label="Introduction">
   <div class="reel">
-    <video id="bannerVid" muted loop playsinline autoplay preload="auto" poster="media/banner-poster.webp" aria-label="Pour Over Studios showreel"></video>
+    <video id="bannerVid" muted loop playsinline autoplay preload="auto" poster="media/banner-poster.jpg" aria-label="Pour Over Studios showreel"></video>
     <video id="bannerVid2" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
     <script>
     // Showreel: starts first, before any other video or photo. Two copies of the clip take turns,
@@ -117,14 +117,22 @@
      let cur=A,nxt=B,muted=true,shown=false,raf=0;
      const show=()=>{if(shown)return;shown=true;A.classList.add('on');setTimeout(()=>reel.classList.add('live'),700)};
      A.addEventListener('playing',show,{once:true});
-     window.heroPlaying=new Promise(r=>{A.addEventListener('playing',r,{once:true});setTimeout(r,4500)});
+     window.heroPlaying=new Promise(r=>{A.addEventListener('playing',r,{once:true});setTimeout(r,3000)});
      window.goBanner=()=>{if(!A.getAttribute('src'))A.src=src};
      setTimeout(goBanner,2500); // the logo intro gets the connection first
+     // older Safari (macOS 10.15 and earlier) can't show WebP photos: those visitors get the JPEG copies
+     window.webpOK=new Promise(r=>{const i=new Image();i.onload=()=>r(window.__webp=i.width>0);i.onerror=()=>r(window.__webp=false);
+       i.src='data:image/webp;base64,UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA'});
+     window.pic=u=>window.__webp===false?u.replace(/\.webp$/,'.jpg'):u;
+     // "showreel ready": fully downloaded, or able to play through (Safari never pre-downloads a whole video)
      window.heroReady=new Promise(r=>{
+       const done=()=>{clearInterval(t);r()};
        const full=()=>{const d=A.duration,q=A.buffered;return d&&q.length&&q.end(q.length-1)>=d-.3};
-       const t=setInterval(()=>{if(full()){clearInterval(t);r()}},300);
-       A.addEventListener('error',()=>{clearInterval(t);r()},{once:true});
-       setTimeout(()=>{clearInterval(t);r()},11000)});
+       const t=setInterval(()=>{if(full())done()},300);
+       A.addEventListener('canplaythrough',done,{once:true});
+       A.addEventListener('playing',()=>setTimeout(done,2500),{once:true});
+       A.addEventListener('error',done,{once:true});
+       setTimeout(done,5000)}).then(()=>webpOK);
      heroReady.then(()=>{B.preload='auto';B.src=src});
      const tick=()=>{raf=0;if(cur.paused)return;const d=cur.duration;
        if(d&&nxt.readyState>=2&&cur.currentTime>=d-.07)swap();else raf=requestAnimationFrame(tick)};
@@ -642,9 +650,9 @@
   // posters appear as tiles come near (or once the showreel is downloaded); previews then fetch just their
   // opening seconds, and a tile in view keeps buffering so it starts the instant it's played
   const frames = [...document.querySelectorAll('.frame video')];
-  const poster = v => { if (v.dataset.poster) { v.poster = v.dataset.poster; delete v.dataset.poster; } };
+  const poster = v => { if (v.dataset.poster) { v.poster = pic(v.dataset.poster); delete v.dataset.poster; } };
   const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { poster(e.target.querySelector('video')); near.unobserve(e.target); } }), { rootMargin: '900px 900px' });
-  (window.heroPlaying || Promise.resolve()).then(() => frames.forEach(v => near.observe(v.parentElement)));
+  Promise.all([window.heroPlaying, window.webpOK]).then(() => frames.forEach(v => near.observe(v.parentElement)));
   (window.heroReady || Promise.resolve()).then(() => {
     frames.forEach(poster);
     if (saveData) return;
@@ -656,14 +664,14 @@
     }), { rootMargin: '500px 500px', threshold: [0, .5] });
     frames.forEach(v => warm.observe(v.parentElement));
   });
-  frames.forEach(v => v.addEventListener('play', () => poster(v), { once: true }));
+  frames.forEach(v => v.addEventListener('play', () => window.webpOK.then(() => poster(v)), { once: true }));
 
   // brand films: full-screen player
   const vlb = document.getElementById('vlb'), vlbVid = document.getElementById('vlbVid');
   const openFilm = w => {
     if (now) stop(now);
     quietBanner();
-    vlbVid.src = w.src; if (w.poster) vlbVid.poster = w.poster;
+    vlbVid.src = w.src; if (w.poster) vlbVid.poster = pic(w.poster);
     document.getElementById('vlbTitle').textContent = w.title;
     document.getElementById('vlbKind').textContent = w.kind;
     try { vlb.showModal(); } catch { vlb.setAttribute('open', ''); }
@@ -794,11 +802,11 @@
   if (shots.every(s => s.img)) document.getElementById('btsNote').remove();
 
   // load the slider photos as the section approaches (one go, about 360 KB in all)
-  const loadShots = () => strip.querySelectorAll('img[data-src]').forEach((img, i) => {
+  const loadShots = () => window.webpOK.then(() => strip.querySelectorAll('img[data-src]').forEach((img, i) => {
     img.addEventListener('load', () => img.classList.add('ok'), { once: true });
     if (i < 2) img.fetchPriority = 'high';
-    img.src = img.dataset.src; img.removeAttribute('data-src');
-  });
+    img.src = pic(img.dataset.src); img.removeAttribute('data-src');
+  }));
   // start as soon as the visitor reaches the work section (well before the slider), or after the page settles
   const shotsIO = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { loadShots(); shotsIO.disconnect(); } }, { rootMargin: '2500px 0px' });
   shotsIO.observe(strip);
@@ -839,8 +847,8 @@
   const lb = document.getElementById('lb'), lbImg = document.getElementById('lbImg');
   const real = shots.map((s, i) => s.img ? i : -1).filter(i => i >= 0);
   let at = 0;
-  const warmImg = k => { const s = shots[real[(k + real.length) % real.length]]; if (s) { const i = new Image(); i.src = s.img; } };
-  const show = k => { at = (k + real.length) % real.length; const s = shots[real[at]]; lbImg.src = s.img; lbImg.alt = s.caption; warmImg(at + 1); warmImg(at - 1); document.getElementById('lbCount').textContent = `${at + 1} / ${real.length}`; };
+  const warmImg = k => { const s = shots[real[(k + real.length) % real.length]]; if (s) { const i = new Image(); i.src = pic(s.img); } };
+  const show = k => { at = (k + real.length) % real.length; const s = shots[real[at]]; lbImg.src = pic(s.img); lbImg.alt = s.caption; warmImg(at + 1); warmImg(at - 1); document.getElementById('lbCount').textContent = `${at + 1} / ${real.length}`; };
   strip.addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (!b || moved) return; show(real.indexOf(+b.dataset.i)); try { lb.showModal(); } catch { lb.setAttribute('open', ''); } });
   document.getElementById('lbClose').addEventListener('click', () => lb.close());
   document.getElementById('lbPrev').addEventListener('click', () => show(at - 1));
