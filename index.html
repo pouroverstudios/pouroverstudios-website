@@ -93,7 +93,7 @@
 .vctl svg{width:18px;height:18px;flex:none}
 /* logo intro: the brand builds itself over the reel, then lifts away */
 .intro{position:absolute;inset:0;z-index:3;display:grid;place-items:center;background:radial-gradient(ellipse at center,rgba(59,42,32,.55),rgba(59,42,32,.25) 70%);transition:opacity .5s ease,visibility 0s linear .5s;pointer-events:none}
-.intro .logo{width:min(47vw,360px);height:auto;aspect-ratio:928/772;object-fit:contain;margin-top:-4vh}
+.intro .logo{width:min(47vw,360px);height:auto;aspect-ratio:720/598;object-fit:contain;margin-top:-4vh}
 .intro.gone{opacity:0;visibility:hidden}
 .intro .skip{pointer-events:auto;position:absolute;bottom:20px;right:var(--gut);min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #F0EBDA66;background:rgba(59,42,32,.45);color:var(--milk);font:600 14px/1 "Inter",sans-serif;cursor:pointer}
 .hero .copy{transition:opacity .5s ease .1s}
@@ -117,13 +117,14 @@
      let cur=A,nxt=B,muted=true,shown=false,raf=0;
      const show=()=>{if(shown)return;shown=true;A.classList.add('on');setTimeout(()=>reel.classList.add('live'),700)};
      A.addEventListener('playing',show,{once:true});
-     window.heroPlaying=new Promise(r=>{A.addEventListener('playing',r,{once:true});setTimeout(r,2500)});
-     A.src=src;
+     window.heroPlaying=new Promise(r=>{A.addEventListener('playing',r,{once:true});setTimeout(r,4500)});
+     window.goBanner=()=>{if(!A.getAttribute('src'))A.src=src};
+     setTimeout(goBanner,2500); // the logo intro gets the connection first
      window.heroReady=new Promise(r=>{
        const full=()=>{const d=A.duration,q=A.buffered;return d&&q.length&&q.end(q.length-1)>=d-.3};
        const t=setInterval(()=>{if(full()){clearInterval(t);r()}},300);
        A.addEventListener('error',()=>{clearInterval(t);r()},{once:true});
-       setTimeout(()=>{clearInterval(t);r()},8000)});
+       setTimeout(()=>{clearInterval(t);r()},11000)});
      heroReady.then(()=>{B.preload='auto';B.src=src});
      const tick=()=>{raf=0;if(cur.paused)return;const d=cur.duration;
        if(d&&nxt.readyState>=2&&cur.currentTime>=d-.07)swap();else raf=requestAnimationFrame(tick)};
@@ -161,6 +162,24 @@
     </video>
     <button type="button" class="skip" id="skipIntro">Skip intro</button>
   </div>
+  <script>
+  // The logo animation downloads first and in full, so it plays smoothly from start to finish;
+  // the showreel starts downloading right after it. Safari can't draw transparent WebM, so it gets an animated image.
+  {const ua=navigator.userAgent,wk=/iPhone|iPad|iPod/.test(ua)||(/Safari/.test(ua)&&!/Chrome|Chromium|Edg|Firefox|Android/.test(ua));
+   const v=document.getElementById('logoVid');
+   window.logoWebkit=wk;
+   window.logoReady=new Promise(r=>{
+     if(matchMedia('(prefers-reduced-motion: reduce)').matches)return r();
+     setTimeout(r,4000);
+     if(wk){const img=new Image();img.className='logo';img.alt='Pour Over Studios logo animation';
+       img.onload=img.onerror=()=>r();img.src='media/logo-overlay.webp';v.replaceWith(img);window.logoEl=img;return}
+     window.logoEl=v;
+     const full=()=>{const d=v.duration,q=v.buffered;return d&&q.length&&q.end(q.length-1)>=d-.1};
+     const t=setInterval(()=>{if(full()){clearInterval(t);r()}},100);
+     v.addEventListener('error',r,{once:true});v.querySelector('source').addEventListener('error',r,{once:true});
+     v.load()});
+   logoReady.then(()=>window.goBanner&&goBanner());}
+  </script>
   <span class="pour" aria-hidden="true"></span>
 </section>
 
@@ -674,7 +693,7 @@
   });
 
   // hero: the showreel plays at once; the transparent logo builds over it, then lifts away
-  let vid = document.getElementById('logoVid');
+  let vid = window.logoEl || document.getElementById('logoVid');
   const intro = document.getElementById('intro'), heroEl = document.getElementById('hero');
   const banner = window.heroReel;
   const narrow = matchMedia('(max-width:760px)').matches;
@@ -703,19 +722,19 @@
   };
   if (still) { setPause(true); endIntro(); banner.pause(); showBanner(); }
   else {
-    startBanner();
-    if (webkitOnly) {
-      const img = new Image(); img.className = 'logo'; img.alt = 'Pour Over Studios logo animation';
-      img.src = 'media/logo-overlay.webp';
-      vid.replaceWith(img); vid = img;
-      img.onload = () => setTimeout(endIntro, 3400);
-    } else {
-      vid.play().catch(endIntro);
-      // leave as soon as the tagline has finished typing, not when the clip ends
-      vid.addEventListener('timeupdate', () => { if (vid.currentTime >= 3.3) endIntro(); });
-      vid.addEventListener('ended', endIntro);
-    }
-    setTimeout(endIntro, 6000); // never hold the page hostage
+    (window.logoReady || Promise.resolve()).then(() => {
+      startBanner();
+      if (done) return;
+      if (window.logoWebkit) setTimeout(endIntro, 3400);  // the animated image is already running
+      else {
+        vid.play().catch(endIntro);
+        // leave as soon as the tagline has finished typing, not when the clip ends
+        vid.addEventListener('timeupdate', () => { if (vid.currentTime >= 3.3) endIntro(); });
+        vid.addEventListener('ended', endIntro);
+      }
+      setTimeout(endIntro, 6000); // never hold the page hostage
+    });
+    setTimeout(endIntro, 12000);
   }
   document.getElementById('skipIntro').addEventListener('click', endIntro);
   let userPaused = false;
