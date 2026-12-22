@@ -73,8 +73,9 @@
 <style>
 .hero{position:relative;background:var(--espresso);color:var(--milk);height:max(560px,calc(100svh - 68px));overflow:hidden;display:flex;align-items:flex-end}
 .hero .reel{position:absolute;inset:0;will-change:transform}
-.hero .reel{background:#3B2A20 url(media/banner-poster.jpg) center/cover no-repeat}
-.hero .reel video{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s ease}
+.hero .reel{background:#3B2A20 url(media/banner-poster.webp) center/cover no-repeat}
+.hero .reel video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s ease}
+.hero .reel.live video{transition:none}
 .hero .reel video.on{opacity:1}
 .hero .shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(59,42,32,.92) 0%,rgba(59,42,32,.55) 38%,rgba(59,42,32,0) 70%),linear-gradient(to bottom,rgba(59,42,32,.35),rgba(59,42,32,0) 22%)}
 .hero .copy{position:relative;width:100%;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:end;padding-bottom:clamp(40px,6vw,80px)}
@@ -105,15 +106,38 @@
 </style>
 <section class="hero" id="hero" aria-label="Introduction">
   <div class="reel">
-    <video id="bannerVid" muted loop playsinline autoplay preload="auto" poster="media/banner-poster.jpg" aria-label="Pour Over Studios showreel"></video>
+    <video id="bannerVid" muted loop playsinline autoplay preload="auto" poster="media/banner-poster.webp" aria-label="Pour Over Studios showreel"></video>
+    <video id="bannerVid2" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
     <script>
-    // pick the right size before anything downloads: phones and slow connections get the lighter 720p file
-    {const v=document.getElementById('bannerVid'),c=navigator.connection||{};
+    // Showreel: starts first, before any other video or photo. Two copies of the clip take turns,
+    // so the loop never pauses: the second waits on its first frame and takes over the moment the first ends.
+    {const A=document.getElementById('bannerVid'),B=document.getElementById('bannerVid2'),reel=A.parentElement,c=navigator.connection||{};
      const light=matchMedia('(max-width:760px)').matches||c.saveData||/(^|-)(2|3)g$/.test(c.effectiveType||'');
-     const show=()=>v.classList.add('on');
-     v.addEventListener('playing',show,{once:true});
-     v.addEventListener('loadeddata',()=>{if(!v.paused)show()},{once:true});
-     v.src=light?'media/banner-720.mp4':'media/banner.mp4';}
+     const src=light?'media/banner-720.mp4':'media/banner.mp4';
+     let cur=A,nxt=B,muted=true,shown=false,raf=0;
+     const show=()=>{if(shown)return;shown=true;A.classList.add('on');setTimeout(()=>reel.classList.add('live'),700)};
+     A.addEventListener('playing',show,{once:true});
+     window.heroPlaying=new Promise(r=>{A.addEventListener('playing',r,{once:true});setTimeout(r,2500)});
+     A.src=src;
+     window.heroReady=new Promise(r=>{
+       const full=()=>{const d=A.duration,q=A.buffered;return d&&q.length&&q.end(q.length-1)>=d-.3};
+       const t=setInterval(()=>{if(full()){clearInterval(t);r()}},300);
+       A.addEventListener('error',()=>{clearInterval(t);r()},{once:true});
+       setTimeout(()=>{clearInterval(t);r()},8000)});
+     heroReady.then(()=>{B.preload='auto';B.src=src});
+     const tick=()=>{raf=0;if(cur.paused)return;const d=cur.duration;
+       if(d&&nxt.readyState>=2&&cur.currentTime>=d-.07)swap();else raf=requestAnimationFrame(tick)};
+     const run=()=>{if(!raf)raf=requestAnimationFrame(tick)};
+     const swap=()=>{const o=cur,n=nxt;cur=n;nxt=o;n.muted=muted;n.style.zIndex=2;o.style.zIndex=1;n.classList.add('on');
+       const p=n.play();if(p&&p.catch)p.catch(()=>{muted=true;n.muted=true;n.play().catch(()=>{});reel.dispatchEvent(new Event('soundchange'))});
+       requestAnimationFrame(()=>{o.classList.remove('on');o.pause();o.muted=true;try{o.currentTime=0}catch(e){}});run()};
+     [A,B].forEach(v=>v.addEventListener('playing',()=>{if(v===cur)run()}));
+     window.heroReel={get el(){return cur},get paused(){return cur.paused},get muted(){return muted},
+       set muted(v){muted=v;cur.muted=v;if(!v&&nxt.getAttribute('src')&&nxt.paused){const o=nxt;o.play().then(()=>{if(o!==cur){o.pause();o.currentTime=0}}).catch(()=>{})}},
+       play(){const p=cur.play();run();return p},pause(){cur.pause()},userPaused:false};
+     // phones in battery-saver mode block autoplay: start on the first touch or scroll instead
+     const kick=()=>{if(!shown&&!heroReel.userPaused)cur.play().catch(()=>{})};
+     ['touchstart','pointerdown','scroll','keydown'].forEach(e=>addEventListener(e,kick,{once:true,passive:true}));}
     </script>
     <div class="shade"></div>
   </div>
@@ -528,27 +552,27 @@
 {
   // ---- Portfolio slots. Add src (video) or img (image) when footage is ready. ----
   const reels = [
-    {title:'Kita Wears', kind:'Product launch reel', src:'media/work/kita-wears-launch.mp4', poster:'media/work/kita-wears-launch.jpg'},
-    {title:'Smart K9', kind:'Retreat promo reel', src:'media/work/smart-k9-retreat.mp4', poster:'media/work/smart-k9-retreat.jpg'},
-    {title:'Elf Outdoor', kind:'MIT promo reel', src:'media/work/elf-outdoor-mit.mp4', poster:'media/work/elf-outdoor-mit.jpg'},
-    {title:'Unnaggi Films', kind:'Realtor content', src:'media/work/unnaggi-films-realtor.mp4', poster:'media/work/unnaggi-films-realtor.jpg'},
-    {title:'Varun Malhotra', kind:'Athlete profile: This is Sparta', src:'media/work/varun-malhotra-sparta.mp4', poster:'media/work/varun-malhotra-sparta.jpg'},
-    {title:'Unnaggi Films', kind:'Waffle Co. Canada: new location promo', src:'media/work/waffle-co-new-location.mp4', poster:'media/work/waffle-co-new-location.jpg'},
+    {title:'Kita Wears', kind:'Product launch reel', src:'media/work/kita-wears-launch.mp4', poster:'media/work/kita-wears-launch.webp'},
+    {title:'Smart K9', kind:'Retreat promo reel', src:'media/work/smart-k9-retreat.mp4', poster:'media/work/smart-k9-retreat.webp'},
+    {title:'Elf Outdoor', kind:'MIT promo reel', src:'media/work/elf-outdoor-mit.mp4', poster:'media/work/elf-outdoor-mit.webp'},
+    {title:'Unnaggi Films', kind:'Realtor content', src:'media/work/unnaggi-films-realtor.mp4', poster:'media/work/unnaggi-films-realtor.webp'},
+    {title:'Varun Malhotra', kind:'Athlete profile: This is Sparta', src:'media/work/varun-malhotra-sparta.mp4', poster:'media/work/varun-malhotra-sparta.webp'},
+    {title:'Unnaggi Films', kind:'Waffle Co. Canada: new location promo', src:'media/work/waffle-co-new-location.mp4', poster:'media/work/waffle-co-new-location.webp'},
   ];
   const films = [
-    {title:'Ritika Chandra', kind:'A ballet film', src:'media/work/ritika-chandra-ballet.mp4', poster:'media/work/ritika-chandra-ballet.jpg'},
-    {title:'Vancouverfilmmaker', kind:'Dubai vlog', src:'media/work/dubai-vlog.mp4', poster:'media/work/dubai-vlog.jpg'},
-    {title:'Garlic and Coffee', kind:'Morning Blues', src:'media/work/garlic-coffee-morning-blues.mp4', poster:'media/work/garlic-coffee-morning-blues.jpg'},
-    {title:'Plaxonic', kind:'Day in the life ft. Manish, a classical singer', src:'media/work/plaxonic-manish-ditl.mp4', poster:'media/work/plaxonic-manish-ditl.jpg'},
-    {title:'Plaxonic', kind:'A tea farmer', src:'media/work/plaxonic-tea-farmer.mp4', poster:'media/work/plaxonic-tea-farmer.jpg'},
-    {title:'Daughter of Moon', kind:'Shama, a documentary film', src:'media/work/shama-documentary.mp4', poster:'media/work/shama-documentary.jpg'},
+    {title:'Ritika Chandra', kind:'A ballet film', src:'media/work/ritika-chandra-ballet.mp4', poster:'media/work/ritika-chandra-ballet.webp'},
+    {title:'Vancouverfilmmaker', kind:'Dubai vlog', src:'media/work/dubai-vlog.mp4', poster:'media/work/dubai-vlog.webp'},
+    {title:'Garlic and Coffee', kind:'Morning Blues', src:'media/work/garlic-coffee-morning-blues.mp4', poster:'media/work/garlic-coffee-morning-blues.webp'},
+    {title:'Plaxonic', kind:'Day in the life ft. Manish, a classical singer', src:'media/work/plaxonic-manish-ditl.mp4', poster:'media/work/plaxonic-manish-ditl.webp'},
+    {title:'Plaxonic', kind:'A tea farmer', src:'media/work/plaxonic-tea-farmer.mp4', poster:'media/work/plaxonic-tea-farmer.webp'},
+    {title:'Daughter of Moon', kind:'Shama, a documentary film', src:'media/work/shama-documentary.mp4', poster:'media/work/shama-documentary.webp'},
   ];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const ICON_SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/><path d="M16.5 8.8a4.5 4.5 0 0 1 0 6.4M19.2 6.2a8.2 8.2 0 0 1 0 11.6"/></svg>';
   const ICON_FS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
   const tile = (w, film) => {
     const media = w.src
-      ? `<video src="${esc(w.src.replace('media/work/', 'media/work/preview/'))}" ${w.poster?`poster="${esc(w.poster)}"`:''} muted loop playsinline preload="none"></video><span class="badge" aria-hidden="true">${ICON_SPK}<span class="t">Tap for sound</span></span>${film ? `<button type="button" class="fs" aria-label="Watch ${esc(w.title)}: ${esc(w.kind)} full screen">${ICON_FS}</button>` : ''}`
+      ? `<video src="${esc(w.src.replace('media/work/', 'media/work/preview/'))}" ${w.poster?`data-poster="${esc(w.poster)}"`:''} muted loop playsinline preload="none"></video><span class="badge" aria-hidden="true">${ICON_SPK}<span class="t">Tap for sound</span></span>${film ? `<button type="button" class="fs" aria-label="Watch ${esc(w.title)}: ${esc(w.kind)} full screen">${ICON_FS}</button>` : ''}`
       : w.img ? `<img src="${esc(w.img)}" alt="${esc(w.kind)} for ${esc(w.title)}" loading="lazy">`
       : `<svg viewBox="0 0 100 120" aria-hidden="true"><use href="#mark-inv"/></svg>`;
     return `<figure class="tile"><div class="frame${w.src||w.img?'':' empty'}">${media}</div><figcaption><b>${esc(w.title)}</b><span>${esc(w.kind)}</span></figcaption></figure>`;
@@ -560,7 +584,7 @@
   // play with sound on hover (mouse) or tap (touch); one video at a time
   let now = null;
   const mark = v => { const f = v.parentElement; f.classList.toggle('playing', !v.paused); f.classList.toggle('muted', v.muted); };
-  const quietBanner = () => { const bv = document.getElementById('bannerVid'); if (bv && !bv.muted) document.getElementById('soundBtn').click(); };
+  const quietBanner = () => { if (window.heroReel && !heroReel.muted) document.getElementById('soundBtn').click(); };
   const stop = v => { v.pause(); mark(v); };
   const start = v => {
     if (now && now !== v) stop(now);
@@ -596,25 +620,24 @@
 
   // buffer each preview shortly before it scrolls into view (skipped when the visitor has data saver on)
   const saveData = navigator.connection && navigator.connection.saveData;
-  const bannerReady = new Promise(r => {
-    const b = document.getElementById('bannerVid');
-    if (!b) return r();
-    // wait until the whole banner clip is downloaded, so previews never steal its bandwidth
-    const full = () => { const d = b.duration, q = b.buffered; return d && q.length && q.end(q.length - 1) >= d - .3; };
-    const check = () => { if (full()) { b.removeEventListener('progress', check); r(); } };
-    b.addEventListener('progress', check); b.addEventListener('error', r, { once: true });
-    const poll = setInterval(() => { if (full()) { clearInterval(poll); r(); } }, 500);
-    setTimeout(() => { clearInterval(poll); r(); }, 8000);
-  });
-  if (!saveData) bannerReady.then(() => {
-    const warm = new IntersectionObserver(entries => entries.forEach(e => {
-      if (!e.isIntersecting) return;
+  // posters appear as tiles come near (or once the showreel is downloaded); previews then fetch just their
+  // opening seconds, and a tile in view keeps buffering so it starts the instant it's played
+  const frames = [...document.querySelectorAll('.frame video')];
+  const poster = v => { if (v.dataset.poster) { v.poster = v.dataset.poster; delete v.dataset.poster; } };
+  const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { poster(e.target.querySelector('video')); near.unobserve(e.target); } }), { rootMargin: '900px 900px' });
+  (window.heroPlaying || Promise.resolve()).then(() => frames.forEach(v => near.observe(v.parentElement)));
+  (window.heroReady || Promise.resolve()).then(() => {
+    frames.forEach(poster);
+    if (saveData) return;
+    const warm = new IntersectionObserver(es => es.forEach(e => {
       const v = e.target.querySelector('video');
-      if (v && v.preload !== 'auto') { v.preload = 'auto'; v.load(); }
-      warm.unobserve(e.target);
-    }), { rootMargin: '600px 600px' });
-    document.querySelectorAll('.frame video').forEach(v => warm.observe(v.parentElement));
+      if (!e.isIntersecting) return;
+      if (e.intersectionRatio >= .5) { if (v.preload !== 'auto') v.preload = 'auto'; }
+      else if (v.preload === 'none') { v.preload = 'metadata'; v.load(); }
+    }), { rootMargin: '500px 500px', threshold: [0, .5] });
+    frames.forEach(v => warm.observe(v.parentElement));
   });
+  frames.forEach(v => v.addEventListener('play', () => poster(v), { once: true }));
 
   // brand films: full-screen player
   const vlb = document.getElementById('vlb'), vlbVid = document.getElementById('vlbVid');
@@ -653,10 +676,10 @@
   // hero: the showreel plays at once; the transparent logo builds over it, then lifts away
   let vid = document.getElementById('logoVid');
   const intro = document.getElementById('intro'), heroEl = document.getElementById('hero');
-  const banner = document.getElementById('bannerVid');
+  const banner = window.heroReel;
   const narrow = matchMedia('(max-width:760px)').matches;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const showBanner = () => banner.classList.add('on');
+  const showBanner = () => banner.el.classList.add('on');
   // Safari can't draw transparent WebM video, so it gets the same animation as an animated image
   const ua = navigator.userAgent;
   const webkitOnly = /iPhone|iPad|iPod/.test(ua) || (/Safari/.test(ua) && !/Chrome|Chromium|Edg|Firefox|Android/.test(ua));
@@ -696,14 +719,15 @@
   }
   document.getElementById('skipIntro').addEventListener('click', endIntro);
   let userPaused = false;
-  pauseBtn.addEventListener('click', () => { if (banner.paused) { userPaused = false; startBanner(); } else { userPaused = true; banner.pause(); setPause(true); } });
+  pauseBtn.addEventListener('click', () => { if (banner.paused) { userPaused = banner.userPaused = false; startBanner(); } else { userPaused = banner.userPaused = true; banner.pause(); setPause(true); } });
   soundBtn.addEventListener('click', () => {
     banner.muted = !banner.muted;
     setSound();
     if (!banner.muted && banner.paused) { userPaused = false; startBanner(); }
   });
   // pause the banner while it's off screen
-  new IntersectionObserver(([e]) => { if (!e.isIntersecting) banner.pause(); else if (!userPaused && !still) banner.play().catch(()=>{}); }).observe(banner);
+  new IntersectionObserver(([e]) => { if (!e.isIntersecting) banner.pause(); else if (!userPaused && !still) banner.play().catch(()=>{}); }).observe(banner.el.parentElement);
+  banner.el.parentElement.addEventListener('soundchange', setSound);
 
   // mobile menu
   const btn = document.getElementById('menuBtn'), nav = document.getElementById('nav');
@@ -728,29 +752,29 @@
 {
   // ---- Behind-the-scenes photos (landscape, shown at 3:2). Add a line per photo ----
   const shots = [
-    {img:'media/bts/bts-01.jpg', shape:'l', caption:'Golden-hour portrait'},
-    {img:'media/bts/bts-02.jpg', shape:'l', caption:'Morning haze over the fields'},
-    {img:'media/bts/bts-03.jpg', shape:'l', caption:'Students on set'},
-    {img:'media/bts/bts-04.jpg', shape:'l', caption:'A moment between takes'},
-    {img:'media/bts/bts-05.jpg', shape:'l', caption:'Through the glass'},
-    {img:'media/bts/bts-06.jpg', shape:'l', caption:'Waiting for the cue'},
-    {img:'media/bts/bts-07.jpg', shape:'l', caption:'Window light at the table'},
-    {img:'media/bts/bts-08.jpg', shape:'l', caption:'In the field'},
-    {img:'media/bts/bts-10.jpg', shape:'l', caption:'Rolling on the music session'},
-    {img:'media/bts/bts-11.jpg', shape:'l', caption:'Dubai streets'},
-    {img:'media/bts/bts-12.jpg', shape:'l', caption:'Shooting the ballet film'},
-    {img:'media/bts/bts-13.jpg', shape:'l', caption:'Through the lens'},
+    {img:'media/bts/bts-01.webp', shape:'l', caption:'Golden-hour portrait'},
+    {img:'media/bts/bts-02.webp', shape:'l', caption:'Morning haze over the fields'},
+    {img:'media/bts/bts-03.webp', shape:'l', caption:'Students on set'},
+    {img:'media/bts/bts-04.webp', shape:'l', caption:'A moment between takes'},
+    {img:'media/bts/bts-05.webp', shape:'l', caption:'Through the glass'},
+    {img:'media/bts/bts-06.webp', shape:'l', caption:'Waiting for the cue'},
+    {img:'media/bts/bts-07.webp', shape:'l', caption:'Window light at the table'},
+    {img:'media/bts/bts-08.webp', shape:'l', caption:'In the field'},
+    {img:'media/bts/bts-10.webp', shape:'l', caption:'Rolling on the music session'},
+    {img:'media/bts/bts-11.webp', shape:'l', caption:'Dubai streets'},
+    {img:'media/bts/bts-12.webp', shape:'l', caption:'Shooting the ballet film'},
+    {img:'media/bts/bts-13.webp', shape:'l', caption:'Through the lens'},
   ];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const cam = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>';
   const strip = document.getElementById('btsStrip');
   strip.innerHTML = shots.map((s, i) => s.img
-    ? `<figure class="shot ${s.shape}"><button type="button" data-i="${i}" aria-label="Open photo: ${esc(s.caption)}"><div class="ph"><img data-src="${esc(s.img.replace(/\.jpg$/, "-s.jpg"))}" alt="${esc(s.caption)}" decoding="async" draggable="false"></div></button></figure>`
+    ? `<figure class="shot ${s.shape}"><button type="button" data-i="${i}" aria-label="Open photo: ${esc(s.caption)}"><div class="ph"><img data-src="${esc(s.img.replace(/\.webp$/, "-s.webp"))}" alt="${esc(s.caption)}" decoding="async" draggable="false"></div></button></figure>`
     : `<figure class="shot ${s.shape} empty"><div class="ph"><div>${cam}Photo coming soon</div></div></figure>`
   ).join('');
   if (shots.every(s => s.img)) document.getElementById('btsNote').remove();
 
-  // load the slider photos as the section approaches (one go, about 1 MB in all)
+  // load the slider photos as the section approaches (one go, about 360 KB in all)
   const loadShots = () => strip.querySelectorAll('img[data-src]').forEach((img, i) => {
     img.addEventListener('load', () => img.classList.add('ok'), { once: true });
     if (i < 2) img.fetchPriority = 'high';
@@ -759,7 +783,7 @@
   // start as soon as the visitor reaches the work section (well before the slider), or after the page settles
   const shotsIO = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { loadShots(); shotsIO.disconnect(); } }, { rootMargin: '2500px 0px' });
   shotsIO.observe(strip);
-  addEventListener('load', () => setTimeout(loadShots, 2500));
+  (window.heroReady || Promise.resolve()).then(() => setTimeout(loadShots, 800));
 
   const items = [...strip.children];
   const count = document.getElementById('btsCount'), bar = document.getElementById('btsBar');
