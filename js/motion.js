@@ -169,6 +169,18 @@
   if (fine && !reduce) {
     // play cursor over the work
     const cur = $('#cursor'), label = $('span', cur);
+    // icons instead of words in the floating cursor
+    const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+    const ICONS = {
+      Play: svg('<path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/>'),
+      Pause: svg('<rect x="6.5" y="5" width="4" height="14" rx="1.2" fill="currentColor" stroke="none"/><rect x="13.5" y="5" width="4" height="14" rx="1.2" fill="currentColor" stroke="none"/>'),
+      Sound: svg('<path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/><path d="M16.5 8.8a4.5 4.5 0 0 1 0 6.4M19.2 6.2a8.2 8.2 0 0 1 0 11.6"/>'),
+      View: svg('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
+      Drag: svg('<path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/>'),
+      Soon: svg('<circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 2"/>')
+    };
+    let shown = '';
+    const setIcon = k => { if (k !== shown) { shown = k; label.innerHTML = ICONS[k]; cur.dataset.state = k; } };
     document.documentElement.classList.add('has-cursor');
     let tx = 0, ty = 0, cx = 0, cy = 0, running = false;
     const loop = () => {
@@ -180,8 +192,8 @@
       tx = e.clientX; ty = e.clientY;
       let f = e.target.closest && e.target.closest('.frame');
       if (f && e.target.closest('.fs')) { f = null; }  // the full-screen button keeps the normal pointer
-      else if (f) { const v = f.querySelector('video'); label.textContent = f.classList.contains('empty') ? 'Soon' : !v ? 'View' : v.paused ? 'Play' : v.muted ? 'Sound' : 'Pause'; }
-      else if ((f = e.target.closest && e.target.closest('.shot'))) label.textContent = f.classList.contains('empty') ? 'Soon' : (document.getElementById('btsStrip').classList.contains('drag') ? 'Drag' : 'View');
+      else if (f) { const v = f.querySelector('video'); setIcon(f.classList.contains('empty') ? 'Soon' : !v ? 'View' : v.paused ? 'Play' : v.muted ? 'Sound' : 'Pause'); }
+      else if ((f = e.target.closest && e.target.closest('.shot'))) setIcon(f.classList.contains('empty') ? 'Soon' : (document.getElementById('btsStrip').classList.contains('drag') ? 'Drag' : 'View'));
       cur.classList.toggle('show', !!f);
       if (!running) { running = true; cx = cx || tx; cy = cy || ty; requestAnimationFrame(loop); }
     }, { passive: true });

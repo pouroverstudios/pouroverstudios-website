@@ -44,8 +44,11 @@
 .contact h2{transform-origin:left bottom;will-change:transform}
 
 /* Play cursor over work (mouse only) */
-.cursor{position:fixed;left:0;top:0;z-index:50;pointer-events:none;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:var(--crema);color:var(--espresso);display:grid;place-items:center;font-weight:700;font-size:15px;transform:scale(0);transition:transform .25s cubic-bezier(.2,.8,.2,1);opacity:.95}
+.cursor{position:fixed;left:0;top:0;z-index:50;pointer-events:none;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:var(--crema);color:var(--espresso);display:grid;place-items:center;font-weight:700;font-size:15px;transform:scale(0);transition:transform .25s cubic-bezier(.2,.8,.2,1);opacity:.95}
 .cursor.show{transform:scale(1)}
+.cursor span{display:grid;place-items:center}
+.cursor svg{width:24px;height:24px;display:block}
+.cursor[data-state=Play] svg{margin-left:3px}
 @media (hover:none){.cursor{display:none}}
 .has-cursor .frame,.has-cursor .shot,.has-cursor .shot button{cursor:none}
 .has-cursor .frame .fs{cursor:pointer}
