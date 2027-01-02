@@ -37,7 +37,7 @@ Any file you change here goes live as soon as the folder is uploaded again (or p
 
 **Change the banner video:** replace `media/banner.mp4` (full size) and `media/banner-720.mp4` (phones), keeping the same names. Both should be exactly as long in sound as in picture so the loop stays seamless.
 
-**Change contact details:** search `index.html` for `99586 27712`, `919958627712` and `hello@pouroverstudios.com`.
+**Change contact details:** search `index.html` for `92668 68956`, `919266868956` and `hello@pouroverstudios.com`.
 
 **Change colours:** the five brand colours are at the top of `css/site.css` (`--milk`, `--paper`, `--espresso`, `--roast`, `--crema`).
 
